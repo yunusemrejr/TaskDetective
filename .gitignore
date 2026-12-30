@@ -1,0 +1,7 @@
+build/
+task-detective
+*.o
+*.d
+core
+*.log
+*.png

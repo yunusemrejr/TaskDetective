@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=TaskDetective
+GenericName=Grouped Task & Resource Monitor
+Comment=Inspect related Linux processes by app, monitor hardware, and catch runaway tasks
+Exec=task-detective
+Icon=task-detective
+Terminal=false
+Categories=System;Monitor;GTK;
+Keywords=process;task;monitor;resources;cpu;memory;kill;
+StartupNotify=true
+StartupWMClass=task-detective
