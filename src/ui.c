@@ -1939,6 +1939,7 @@ static void show_shortcuts_dialog(TdApp *app) {
         { "Ctrl+I",   "Toggle Inspector drawer" },
         { "Space",    "Pause / resume sampling" },
         { "F5",       "Refresh immediately" },
+        { "Delete",   "Stop selected app group" },
         { "?",        "Show keyboard shortcuts" },
         { "Ctrl+Q",   "Quit TaskDetective" }
     };
@@ -2294,10 +2295,12 @@ static void on_menu_about(GtkButton *b, gpointer u) {
 }
 
 static gboolean on_window_key_press(GtkWidget *w, GdkEventKey *ev, gpointer u) {
-    (void)w;
     TdApp *app = (TdApp *)u;
     bool ctrl = (ev->state & GDK_CONTROL_MASK) != 0;
+    GtkWidget *focus_w = gtk_window_get_focus(GTK_WINDOW(w));
     bool search_focused = gtk_widget_has_focus(app->search_entry);
+    bool editable_focused = search_focused || (focus_w && GTK_IS_EDITABLE(focus_w));
+    bool button_focused = focus_w && GTK_IS_BUTTON(focus_w);
 
     if (ctrl && (ev->keyval == GDK_KEY_f || ev->keyval == GDK_KEY_F)) {
         gtk_widget_grab_focus(app->search_entry);
@@ -2324,12 +2327,18 @@ static gboolean on_window_key_press(GtkWidget *w, GdkEventKey *ev, gpointer u) {
         request_immediate_sample(app);
         return TRUE;
     }
-    if (!search_focused && ev->keyval == GDK_KEY_space && !ctrl) {
+    if (!editable_focused && !button_focused && ev->keyval == GDK_KEY_space && !ctrl) {
         gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(app->pause_btn),
                                      !gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(app->pause_btn)));
         return TRUE;
     }
-    if (!search_focused && ev->keyval == GDK_KEY_question) {
+    if (!editable_focused && !button_focused && ev->keyval == GDK_KEY_Delete && !ctrl) {
+        if (app->sel_group_key[0] != '\0') {
+            confirm_and_signal_group(app, app->sel_group_key, SIGTERM);
+            return TRUE;
+        }
+    }
+    if (!editable_focused && ev->keyval == GDK_KEY_question) {
         show_shortcuts_dialog(app);
         return TRUE;
     }
